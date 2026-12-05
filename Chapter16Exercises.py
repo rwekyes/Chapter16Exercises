@@ -1,6 +1,6 @@
 # I had Claude grab all of the relevant stuff from the chapter, the
 # exercises are marked with a to do so it's highlighted
-# I am dissappointed that there was no answerable questions for me to
+# I am disappointed that there was no answerable questions for me to
 # come up with a wacky character for
 
 import math
@@ -18,7 +18,8 @@ except ImportError:
     _pen = None
 
     def make_turtle(delay=0, width=400, height=300):
-        """Clear the canvas and return a fresh turtle at the top-left corner."""
+        """Clear the canvas and return a fresh turtle facing east at the
+        center of the canvas (like jupyturtle)."""
         global _pen
         screen = _turtle.Screen()
         screen.setup(width + 40, height + 40)
@@ -27,6 +28,7 @@ except ImportError:
             _pen = _turtle.Turtle()
         _pen.reset()
         _pen.speed('fastest')
+        jumpto(width / 2, height / 2)
         return _pen
 
     def jumpto(x, y):
@@ -42,11 +44,13 @@ except ImportError:
     def forward(distance):
         _pen.forward(distance)
 
+    # The y-axis is flipped, so the built-in turtle's left/right would look
+    # mirrored on screen. Swapping them makes turns match jupyturtle.
     def left(angle):
-        _pen.left(angle)
+        _pen.right(angle)
 
     def right(angle):
-        _pen.right(angle)
+        _pen.left(angle)
 
     def done():
         """Keep the turtle window open (if one was opened) until it is closed."""
@@ -97,11 +101,17 @@ class Line:
 
     # TODO Exercise 16.10.2
     def __eq__(self, other):
-        return None
+        if self.p1 == other.p1:
+            if self.p2 == other.p2:
+                return True
+        if self.p1 == other.p2:
+            if self.p2 == other.p1:
+                return True
+        return False
 
     # TODO Exercise 16.10.3
     def midpoint(self):
-        return Point(0, 0)
+        return Point((self.p2.x + self.p1.x) / 2, (self.p2.y + self.p1.y) / 2)
 
 
 # ---------------------------------------------------------------------------
@@ -145,13 +155,14 @@ class Rectangle:
 
     # TODO Exercise 16.10.4
     def midpoint(self):
-        return Point(0, 0)
+        return Line(self.corner, Point(self.width + self.corner.x, self.height + self.corner.y)).midpoint()
 
     # TODO Exercise 16.10.5
     # (The book's outline calls this make_diagonals, but its prose and test
     # code call it make_cross, so it's named make_cross here.)
     def make_cross(self):
-        return []
+        l1, l2, l3, l4 = self.make_lines()
+        return [Line(l1.midpoint(), l3.midpoint()), Line(l2.midpoint(), l4.midpoint())]
 
 
 # ---------------------------------------------------------------------------
@@ -172,7 +183,23 @@ def draw_circle(radius):
 # TODO Exercise 16.10.6: write a Circle class with attributes center
 # (a Point) and radius (a number), plus __init__, __str__, and draw.
 class Circle:
-    pass
+    def __init__(self, center, radius):
+        self.center = center
+        self.radius = radius
+
+    def __str__(self):
+        return f'Circle({self.center}, {self.radius})'
+
+    def draw(self):
+        jumpto(self.center.x, self.center.y + self.radius)
+        circumference = 2 * math.pi * self.radius
+        n = 30
+        length = circumference / n
+        angle = 360 / n
+        left(angle / 2)
+        for i in range(n):
+            forward(length)
+            left(angle)
 
 
 # ---------------------------------------------------------------------------
@@ -263,9 +290,9 @@ def test_16_10_6():
 
 
 if __name__ == '__main__':
-    test_16_10_2()
-    # test_16_10_3()
-    # test_16_10_4()
-    # test_16_10_5()
-    # test_16_10_6()
+    #test_16_10_2()
+    #test_16_10_3()
+    #test_16_10_4()
+    #test_16_10_5()
+    #test_16_10_6()
     done()
